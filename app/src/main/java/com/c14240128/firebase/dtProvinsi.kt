@@ -1,6 +1,6 @@
 package com.c14240128.firebase
 
-data class drProvinsi(
+data class dtProvinsi(
     var provinsi: String,
     var ibukota: String
 )
