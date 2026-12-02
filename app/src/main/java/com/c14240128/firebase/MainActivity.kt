@@ -1,8 +1,10 @@
 package com.c14240128.firebase
 
+import android.R
 import android.os.Bundle
 import android.util.Log
 import android.widget.ArrayAdapter
+import android.widget.SimpleAdapter
 import androidx.activity.enableEdgeToEdge
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.view.ViewCompat
@@ -16,9 +18,9 @@ class MainActivity : AppCompatActivity() {
 
     private lateinit var binding: ActivityMainBinding
 
-    var dataProvinsi = ArrayList<dtProvinsi>()
+    var dataProvinsi: MutableList<Map<String, String>> = ArrayList()
 
-    lateinit var lvAdapter: ArrayAdapter<dtProvinsi>
+    lateinit var lvAdapter: SimpleAdapter
 
     val db = Firebase.firestore
 
@@ -35,10 +37,12 @@ class MainActivity : AppCompatActivity() {
             insets
         }
 
-        lvAdapter = ArrayAdapter(
+        lvAdapter = SimpleAdapter(
             this,
-            android.R.layout.simple_list_item_1,
-            dataProvinsi
+            dataProvinsi,
+            R.layout.simple_list_item_2,
+            arrayOf("Pro", "Ibu"),
+            intArrayOf(R.id.text1, R.id.text2)
         )
         binding.lvData.adapter = lvAdapter
         readData(db)
@@ -69,11 +73,10 @@ class MainActivity : AppCompatActivity() {
             .addOnSuccessListener { result ->
                 dataProvinsi.clear()
                 for (item in result) {
-                    val itemData = dtProvinsi(
-                        item.data["provinsi"].toString(),
-                        item.data["ibukota"].toString()
-                    )
-                    dataProvinsi.add(itemData)
+                    val dt: MutableMap<String, String> = HashMap(2)
+                    dt["Pro"] = item.data["provinsi"].toString()
+                    dt["Ibu"] = item.data["ibukota"].toString()
+                    dataProvinsi.add(dt)
                 }
                 lvAdapter.notifyDataSetChanged()
             }
