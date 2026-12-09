@@ -1,6 +1,7 @@
 package com.c14240128.firebase
 
 import android.R
+import android.net.Uri
 import android.os.Bundle
 import android.util.Log
 import android.widget.ArrayAdapter
@@ -25,6 +26,12 @@ class MainActivity : AppCompatActivity() {
     lateinit var lvAdapter: SimpleAdapter
 
     val db = Firebase.firestore
+
+    private val CLOUDINARY_CLOUD_NAME = "mdoy6ukk"
+    private val UNSIGNED_UPLOAD_PRESET = "ml_default"
+
+    private var selectedImageUri: Uri? = null
+    private var cameraImageUri: Uri? = null
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
