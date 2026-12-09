@@ -7,7 +7,14 @@
     android:orientation="vertical"
     android:padding="16dp"
     tools:context=".MainActivity">
-
+    <ImageView
+        android:id="@+id/ivUpload"
+        android:layout_width="120dp"
+        android:layout_height="120dp"
+        android:layout_gravity="center_horizontal"
+        android:layout_marginBottom="12dp"
+        android:scaleType="centerCrop"
+        android:src="@drawable/ic_launcher_background" />
     <EditText
         android:id="@+id/etProvinsi"
         android:layout_width="match_parent"
