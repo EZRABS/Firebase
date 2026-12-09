@@ -13,6 +13,7 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
 import com.c14240128.firebase.databinding.ActivityMainBinding
+import com.google.android.gms.cast.tv.media.MediaManager
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestore
@@ -45,6 +46,9 @@ class MainActivity : AppCompatActivity() {
             v.setPadding(systemBars.left, systemBars.top, systemBars.right, systemBars.bottom)
             insets
         }
+
+        val config = mapOf("cloud_name" to CLOUDINARY_CLOUD_NAME)
+        MediaManager.init(this, config)
 
         lvAdapter = SimpleAdapter(
             this,

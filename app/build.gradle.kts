@@ -46,6 +46,7 @@ dependencies {
     implementation(libs.material)
     implementation(libs.cloudinary)
     implementation(libs.glide)
+    implementation(libs.play.services.cast.tv)
     testImplementation(libs.junit)
     androidTestImplementation(libs.androidx.espresso.core)
     androidTestImplementation(libs.androidx.junit)
