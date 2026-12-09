@@ -1,10 +1,8 @@
 package com.c14240128.firebase
 
-import android.R
 import android.net.Uri
 import android.os.Bundle
 import android.util.Log
-import android.widget.ArrayAdapter
 import android.widget.ImageView
 import android.widget.SimpleAdapter
 import android.widget.Toast
@@ -17,9 +15,9 @@ import androidx.core.view.ViewCompat
 import androidx.core.view.WindowInsetsCompat
 import com.bumptech.glide.Glide
 import com.c14240128.firebase.databinding.ActivityMainBinding
+import com.cloudinary.android.MediaManager
 import com.cloudinary.android.callback.ErrorInfo
 import com.cloudinary.android.callback.UploadCallback
-import com.google.android.gms.cast.tv.media.MediaManager
 import com.google.firebase.Firebase
 import com.google.firebase.firestore.FirebaseFirestore
 import com.google.firebase.firestore.firestore
@@ -107,9 +105,19 @@ class MainActivity : AppCompatActivity() {
 
         readData(db)
         binding.btSimpan.setOnClickListener {
-            val provinsi = binding.etProvinsi.text.toString()
-            val ibukota = binding.etIbukota.text.toString()
-            tambahData(db, provinsi, ibukota)
+            val provinsi = binding.etProvinsi.text.toString().trim()
+            val ibukota = binding.etIbukota.text.toString().trim()
+
+            if (provinsi.isEmpty() || ibukota.isEmpty()) {
+                Log.w("Firebase", "Provinsi dan ibukota tidak boleh kosong")
+                return@setOnClickListener
+            }
+
+            if (selectedImageUri != null) {
+                uploadToCloudinary(db, selectedImageUri!!, provinsi, ibukota)
+            } else {
+                tambahData(db, provinsi, ibukota, "")
+            }
         }
 
         binding.lvData.setOnItemLongClickListener { parent, view, position, id ->
@@ -130,14 +138,21 @@ class MainActivity : AppCompatActivity() {
         }
     }
 
-    fun tambahData(db: FirebaseFirestore, provinsi: String, ibukota: String) {
-        val dataBaru = dtProvinsi(provinsi, ibukota)
+    fun tambahData(
+        db: FirebaseFirestore,
+        provinsi: String,
+        ibukota: String,
+        imageUrl: String
+    ) {
+        val dataBaru = dtProvinsi(provinsi, ibukota, imageUrl)
         db.collection("tbProvinsi")
             .document(dataBaru.provinsi)
             .set(dataBaru)
             .addOnSuccessListener {
                 binding.etProvinsi.setText("")
                 binding.etIbukota.setText("")
+                binding.ivUpload.setImageResource(R.drawable.ic_launcher_background)
+                selectedImageUri = null
                 Log.d("Firebase", "${dataBaru.provinsi} Berhasil ditambahkan")
                 readData(db)
             }
@@ -152,9 +167,9 @@ class MainActivity : AppCompatActivity() {
                 dataProvinsi.clear()
                 for (item in result) {
                     val dt: MutableMap<String, Any> = HashMap(3)
-                    dt["Img"] = R.drawable.ic_launcher_background
-                    dt["Pro"] = item.data["provinsi"].toString()
-                    dt["Ibu"] = item.data["ibukota"].toString()
+                    dt["Img"] = item.data["imageUrl"]?.toString() ?: ""
+                    dt["Pro"] = item.data["provinsi"]?.toString() ?: ""
+                    dt["Ibu"] = item.data["ibukota"]?.toString() ?: ""
                     dataProvinsi.add(dt)
                 }
                 lvAdapter.notifyDataSetChanged()
